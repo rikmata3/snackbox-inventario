@@ -79,8 +79,27 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min
 .qty-btn{width:32px;height:32px;background:none;border:none;color:var(--text);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .1s;line-height:1}
 .qty-btn:hover{background:var(--border)}
 .qty-btn:active{background:#444}
-.qty-val{min-width:30px;text-align:center;font-weight:600;font-size:13px;padding:0 2px}
+.qty-val{min-width:30px;text-align:center;font-weight:600;font-size:13px;padding:0 2px;cursor:pointer;border-radius:4px;transition:background .15s}
+.qty-val:hover{background:var(--border)}
 .qty-val.warning{color:var(--low)}.qty-val.danger{color:var(--out)}
+.qty-input-inline{width:44px;text-align:center;font-weight:700;font-size:14px;background:var(--surface3);border:none;color:var(--accent);outline:none;padding:2px 0;font-family:'DM Sans',sans-serif}
+/* Dual WA buttons */
+.wa-buttons{display:flex;flex-direction:column;gap:8px}
+.btn-wa-person{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:var(--r-sm);border:none;background:#25D366;color:#fff;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;transition:background .15s;width:100%}
+.btn-wa-person:hover{background:#1ebe59}
+.btn-wa-person .wa-name{flex:1;text-align:left}
+.btn-wa-person .wa-num{font-size:11px;opacity:.8;font-weight:400;font-family:'DM Sans',sans-serif}
+/* Edit modal */
+.edit-overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:300;display:none;align-items:center;justify-content:center;padding:20px}
+.edit-overlay.open{display:flex}
+.edit-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 20px;width:100%;max-width:400px;animation:fadeIn .2s ease}
+.edit-card h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.edit-fields{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.edit-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.edit-actions{display:flex;gap:8px}
+.btn-save{flex:2;padding:12px;border-radius:var(--r-sm);border:none;background:var(--admin);color:#fff;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer}
+.btn-edit{width:30px;height:30px;border-radius:8px;background:rgba(124,106,255,.12);border:1px solid rgba(124,106,255,.3);color:var(--admin);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;transition:all .15s}
+.btn-edit:hover{background:var(--admin);color:#fff}
 
 /* BOTTOM BAR */
 .bottom-bar{position:fixed;bottom:0;left:0;right:0;padding:12px 18px 18px;background:linear-gradient(to top,var(--bg) 65%,transparent)}
@@ -214,18 +233,68 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min
   <div class="sheet">
     <div class="sheet-handle"></div>
     <h2>📋 Reporte Listo</h2>
-    <p>Revisa el resumen antes de enviarlo.</p>
+    <p>Revisa el resumen y elige a quién enviarlo.</p>
     <div class="preview-list" id="previewText"></div>
-    <div class="phone-row">
-      <label>Tu número de WhatsApp (con código de país):</label>
-      <input type="tel" class="phone-input" id="phoneInput" placeholder="Ej: 50370000000" value="503">
-    </div>
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeOverlay('reportOverlay')">Cancelar</button>
-      <a class="btn-wa" id="waLink" href="#" target="_blank" onclick="closeOverlay('reportOverlay')">
+    <div class="wa-buttons">
+      <a class="btn-wa-person" id="waRicardo" href="#" target="_blank" onclick="closeOverlay('reportOverlay')">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.112.549 4.094 1.508 5.814L.057 23.886a.5.5 0 0 0 .615.578l6.138-1.607A11.956 11.956 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.916 0-3.705-.529-5.23-1.443l-.375-.222-3.886 1.018 1.035-3.78-.244-.389A9.955 9.955 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
-        Enviar por WhatsApp
+        <span class="wa-name">Enviar a Ricardo</span>
+        <span class="wa-num">+504 3176-2565</span>
       </a>
+      <a class="btn-wa-person" id="waKarla" href="#" target="_blank" onclick="closeOverlay('reportOverlay')" style="background:#128C7E">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.112.549 4.094 1.508 5.814L.057 23.886a.5.5 0 0 0 .615.578l6.138-1.607A11.956 11.956 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.916 0-3.705-.529-5.23-1.443l-.375-.222-3.886 1.018 1.035-3.78-.244-.389A9.955 9.955 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+        <span class="wa-name">Enviar a Karla</span>
+        <span class="wa-num">+503 7283-3446</span>
+      </a>
+      <button class="btn-cancel" onclick="closeOverlay('reportOverlay')" style="margin-top:2px">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PRODUCT OVERLAY -->
+<div class="edit-overlay" id="editOverlay">
+  <div class="edit-card">
+    <h3>✏️ Editar Producto <button class="close-btn" onclick="closeEdit()" style="font-size:16px">✕</button></h3>
+    <input type="hidden" id="editId">
+    <div class="edit-fields">
+      <div class="field">
+        <label>Nombre</label>
+        <input type="text" id="editName">
+      </div>
+      <div class="edit-row">
+        <div class="field">
+          <label>Categoría</label>
+          <select id="editCat">
+            <option value="Proteína">Proteína</option>
+            <option value="Lácteo">Lácteo</option>
+            <option value="Panadería">Panadería</option>
+            <option value="Vegetales">Vegetales</option>
+            <option value="Especias">Especias</option>
+            <option value="Fruta">Fruta</option>
+            <option value="Varios">Varios</option>
+            <option value="Salsas">Salsas</option>
+            <option value="Preparados">Preparados</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Unidad</label>
+          <input type="text" id="editUnit">
+        </div>
+      </div>
+      <div class="edit-row">
+        <div class="field">
+          <label>Cantidad mínima</label>
+          <input type="number" id="editMin" min="0" step="0.5">
+        </div>
+        <div class="field">
+          <label>Cantidad actual</label>
+          <input type="number" id="editCurrent" min="0" step="0.5">
+        </div>
+      </div>
+    </div>
+    <div class="edit-actions">
+      <button class="btn-cancel" onclick="closeEdit()">Cancelar</button>
+      <button class="btn-save" onclick="saveEdit()">Guardar Cambios</button>
     </div>
   </div>
 </div>
@@ -545,7 +614,7 @@ window.renderItems = function() {
           </div>
           <div class="qty-control">
             <button class="qty-btn" onclick="changeQty('${item.id}',-0.5)">−</button>
-            <div class="qty-val ${qc}">${item.current}</div>
+            <div class="qty-val ${qc}" onclick="startManualEdit('${item.id}',this)" title="Toca para editar">${item.current}</div>
             <button class="qty-btn" onclick="changeQty('${item.id}',+0.5)">+</button>
           </div>
         </div>`;
@@ -587,16 +656,11 @@ window.openReport = function() {
   msg += `\n_Enviado desde la app de inventario Snack Box_`;
 
   document.getElementById('previewText').textContent = msg;
+  const encoded = encodeURIComponent(msg);
+  document.getElementById('waRicardo').href = `https://wa.me/50431762565?text=${encoded}`;
+  document.getElementById('waKarla').href   = `https://wa.me/50372833446?text=${encoded}`;
   document.getElementById('reportOverlay').classList.add('open');
-  updateWALink();
 };
-
-window.updateWALink = function() {
-  const msg = document.getElementById('previewText').textContent;
-  const phone = (document.getElementById('phoneInput').value||'').replace(/\D/g,'');
-  document.getElementById('waLink').href = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
-};
-document.getElementById('phoneInput').addEventListener('input', updateWALink);
 
 // ── LOGIN ────────────────────────────────────────────────
 window.openLogin = function() {
@@ -642,9 +706,10 @@ function renderAdminList() {
         <div class="admin-item">
           <div class="admin-item-info">
             <div class="admin-item-name">${item.name}</div>
-            <div class="admin-item-sub">${item.cat} · ${item.unit} · Mín: ${item.min}</div>
+            <div class="admin-item-sub">${item.cat} · ${item.unit} · Mín: ${item.min} · Actual: ${item.current}</div>
           </div>
-          <button class="btn-del" onclick="deleteProduct('${item.id}')">🗑</button>
+          <button class="btn-edit" onclick="openEdit('${item.id}')" title="Editar">✏️</button>
+          <button class="btn-del" onclick="deleteProduct('${item.id}')" title="Eliminar">🗑</button>
         </div>`
     ).join('');
 }
@@ -683,6 +748,66 @@ window.deleteProduct = function(id) {
   remove(ref(db, `inventory/${id}`))
     .then(() => { setSyncDot('synced'); showToast(`🗑 "${item.name}" eliminado`); })
     .catch(() => { setSyncDot('error'); showToast('⚠️ Error al eliminar'); });
+};
+
+// ── MANUAL QTY EDIT ──────────────────────────────────────
+window.startManualEdit = function(id, el) {
+  const item = inventory[id];
+  if (!item) return;
+  const input = document.createElement('input');
+  input.type = 'number';
+  input.className = 'qty-input-inline';
+  input.value = item.current;
+  input.min = 0;
+  input.step = 0.5;
+  el.replaceWith(input);
+  input.focus();
+  input.select();
+
+  function commit() {
+    const val = Math.max(0, parseFloat(input.value) || 0);
+    const updated = {...inventory[id], current: parseFloat(val.toFixed(1))};
+    inventory[id] = updated;
+    saveItem(id, updated);
+    renderItems();
+  }
+  input.addEventListener('blur', commit);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+    if (e.key === 'Escape') { input.blur(); }
+  });
+};
+
+// ── EDIT PRODUCT ─────────────────────────────────────────
+window.openEdit = function(id) {
+  const item = inventory[id];
+  if (!item) return;
+  document.getElementById('editId').value = id;
+  document.getElementById('editName').value = item.name;
+  document.getElementById('editCat').value = item.cat;
+  document.getElementById('editUnit').value = item.unit;
+  document.getElementById('editMin').value = item.min;
+  document.getElementById('editCurrent').value = item.current;
+  document.getElementById('editOverlay').classList.add('open');
+};
+
+window.closeEdit = function() {
+  document.getElementById('editOverlay').classList.remove('open');
+};
+
+window.saveEdit = function() {
+  const id = document.getElementById('editId').value;
+  const name = document.getElementById('editName').value.trim();
+  const cat = document.getElementById('editCat').value;
+  const unit = document.getElementById('editUnit').value.trim();
+  const min = parseFloat(document.getElementById('editMin').value) || 0;
+  const current = parseFloat(document.getElementById('editCurrent').value) || 0;
+  if (!name || !unit) { showToast('⚠️ Nombre y unidad son requeridos'); return; }
+  const updated = { ...inventory[id], name, cat, unit, min, current };
+  setSyncDot('syncing');
+  set(ref(db, `inventory/${id}`), updated)
+    .then(() => { setSyncDot('synced'); closeEdit(); showToast(`✅ "${name}" actualizado`); })
+    .catch(() => { setSyncDot('error'); showToast('⚠️ Error al guardar'); });
 };
 
 // ── OVERLAY UTILS ─────────────────────────────────────────
