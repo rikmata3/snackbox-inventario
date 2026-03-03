@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Snack Box · Inventario</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0d0d;
+  --surface: #181818;
+  --surface2: #222;
+  --surface3: #2a2a2a;
+  --border: #303030;
+  --accent: #f5c842;
+  --ok: #3dd68c;
+  --low: #f5c842;
+  --out: #ff4d4d;
+  --admin: #7c6aff;
+  --text: #f0f0f0;
+  --muted: #777;
+  --muted2: #555;
+  --radius: 14px;
+  --r-sm: 10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;padding-bottom:130px}
+
+/* HEADER */
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 18px 12px;position:sticky;top:0;z-index:100}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.logo{font-family:'Syne',sans-serif;font-size:19px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.header-actions{display:flex;gap:8px;align-items:center}
+.admin-btn{background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px}
+.admin-btn:hover{border-color:var(--admin);color:var(--admin)}
+.admin-btn.active{background:var(--admin);border-color:var(--admin);color:#fff}
+.date-badge{background:var(--surface2);border:1px solid var(--border);padding:5px 11px;border-radius:20px;font-size:11px;color:var(--muted)}
+.search-wrap{position:relative}
+.search-wrap input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 14px 10px 38px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s}
+.search-wrap input:focus{border-color:var(--accent)}
+.search-wrap input::placeholder{color:var(--muted2)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+
+/* SYNC */
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);display:inline-block;margin-left:5px;transition:background .3s;flex-shrink:0}
+.sync-dot.syncing{background:var(--accent);animation:pulse 1s infinite}
+.sync-dot.synced{background:var(--ok)}
+.sync-dot.error{background:var(--out)}
+
+/* CATS */
+.cats{display:flex;gap:7px;overflow-x:auto;padding:12px 18px 0;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat-pill{white-space:nowrap;padding:6px 13px;border-radius:20px;font-size:12px;font-weight:500;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;transition:all .15s;flex-shrink:0}
+.cat-pill.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:700}
+
+/* STATUS BAR */
+.status-bar{display:flex;gap:7px;padding:10px 18px 0;flex-wrap:wrap}
+.status-chip{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--muted);transition:all .15s}
+.status-chip.fa{border-color:var(--text);color:var(--text)}
+.status-chip.flow{border-color:var(--low);color:var(--low)}
+.status-chip.fout{border-color:var(--out);color:var(--out)}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dot.ok{background:var(--ok)}.dot.low{background:var(--low)}.dot.out{background:var(--out)}
+
+/* LIST */
+.section-label{font-family:'Syne',sans-serif;font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted2);padding:18px 18px 7px}
+.items{padding:0 18px;display:flex;flex-direction:column;gap:7px}
+.item-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:13px 14px;display:flex;align-items:center;gap:11px;transition:border-color .15s;animation:fadeIn .25s ease both;border-left:3px solid transparent}
+.item-card.status-ok{border-left-color:var(--ok)}
+.item-card.status-low{border-left-color:var(--low);background:#1c1a10}
+.item-card.status-out{border-left-color:var(--out);background:#1c1010}
+.item-info{flex:1;min-width:0}
+.item-name{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.item-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.changed-badge{background:#ff6b35;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;flex-shrink:0}
+.qty-control{display:flex;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden;flex-shrink:0}
+.qty-btn{width:32px;height:32px;background:none;border:none;color:var(--text);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .1s;line-height:1}
+.qty-btn:hover{background:var(--border)}
+.qty-btn:active{background:#444}
+.qty-val{min-width:30px;text-align:center;font-weight:600;font-size:13px;padding:0 2px}
+.qty-val.warning{color:var(--low)}.qty-val.danger{color:var(--out)}
+
+/* BOTTOM BAR */
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;padding:12px 18px 18px;background:linear-gradient(to top,var(--bg) 65%,transparent)}
+.submit-btn{width:100%;background:var(--accent);color:#000;border:none;border-radius:var(--radius);padding:15px;font-family:'Syne',sans-serif;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;transition:all .15s}
+.submit-btn:hover{background:#f7d060;transform:translateY(-1px)}
+.submit-btn:active{transform:translateY(0)}
+
+/* OVERLAYS */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.87);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex}
+.sheet{background:var(--surface);border:1px solid var(--border);border-radius:22px 22px 0 0;padding:24px 20px 36px;width:100%;max-width:520px;animation:slideUp .28s cubic-bezier(.22,1,.36,1);max-height:90vh;overflow-y:auto}
+.sheet-handle{width:38px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 18px}
+.sheet h2{font-family:'Syne',sans-serif;font-size:19px;font-weight:800;margin-bottom:5px}
+.sheet p{color:var(--muted);font-size:13px;margin-bottom:18px;line-height:1.5}
+
+/* REPORT */
+.preview-list{background:var(--surface2);border-radius:var(--r-sm);padding:14px;max-height:240px;overflow-y:auto;margin-bottom:16px;font-size:12.5px;line-height:1.9;white-space:pre-wrap;font-family:monospace;color:var(--text);border:1px solid var(--border)}
+.phone-row{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.phone-row label{font-size:12px;color:var(--muted)}
+.phone-input{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none}
+.phone-input:focus{border-color:#25D366}
+.modal-actions{display:flex;gap:9px}
+.btn-cancel{flex:1;padding:13px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer}
+.btn-wa{flex:2;padding:13px;border-radius:var(--r-sm);border:none;background:#25D366;color:#fff;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;transition:background .15s}
+.btn-wa:hover{background:#1ebe59}
+
+/* ADMIN */
+.admin-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.admin-header h2{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}
+.close-btn{width:32px;height:32px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.close-btn:hover{color:var(--text);border-color:var(--text)}
+.form-section{background:var(--surface2);border-radius:var(--radius);padding:16px;margin-bottom:16px;border:1px solid var(--border)}
+.form-section h3{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.form-grid.full{grid-template-columns:1fr}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;color:var(--muted);font-weight:500}
+.field input,.field select{background:var(--surface3);border:1px solid var(--border);border-radius:8px;padding:9px 11px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none}
+.field input:focus,.field select:focus{border-color:var(--admin)}
+.field select option{background:var(--surface3)}
+.btn-add{width:100%;padding:13px;border-radius:var(--r-sm);border:none;background:var(--admin);color:#fff;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s;margin-top:4px}
+.btn-add:hover{background:#6a59e8}
+.admin-cat-filter{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none;padding-bottom:2px}
+.admin-cat-filter::-webkit-scrollbar{display:none}
+.acp{white-space:nowrap;padding:5px 11px;border-radius:20px;font-size:11px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;flex-shrink:0}
+.acp.active{background:var(--admin);color:#fff;border-color:var(--admin)}
+.admin-product-list{display:flex;flex-direction:column;gap:7px;max-height:280px;overflow-y:auto}
+.admin-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:11px 13px;display:flex;align-items:center;gap:10px}
+.admin-item-info{flex:1;min-width:0}
+.admin-item-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-item-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.btn-del{width:30px;height:30px;border-radius:8px;background:rgba(255,77,77,.12);border:1px solid rgba(255,77,77,.25);color:var(--out);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;transition:all .15s}
+.btn-del:hover{background:var(--out);color:#fff}
+
+/* LOGIN */
+.pin-input{width:100%;text-align:center;letter-spacing:6px;font-size:22px;font-weight:700;background:var(--surface2);border:2px solid var(--border);border-radius:var(--r-sm);padding:14px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;margin-bottom:14px}
+.pin-input:focus{border-color:var(--admin)}
+.pin-input.error{border-color:var(--out);animation:shake .3s ease}
+.pin-hint{text-align:center;font-size:12px;color:var(--muted);margin-bottom:16px}
+.btn-login{width:100%;padding:14px;border-radius:var(--r-sm);border:none;background:var(--admin);color:#fff;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer}
+
+/* TOAST */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 18px;border-radius:20px;font-size:13px;font-weight:500;z-index:999;transition:transform .3s cubic-bezier(.22,1,.36,1);white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* LOADING */
+.loading-screen{position:fixed;inset:0;background:var(--bg);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.loading-logo{font-family:'Syne',sans-serif;font-size:24px;font-weight:800}
+.loading-logo span{color:var(--accent)}
+.spinner{width:28px;height:28px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+
+.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty-icon{font-size:36px;margin-bottom:8px}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-screen" id="loadingScreen">
+  <div class="loading-logo">Snack Box <span>·</span></div>
+  <div class="spinner"></div>
+  <div style="font-size:12px;color:var(--muted)">Conectando con Firebase...</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="logo">
+      <div class="logo-dot"></div>
+      Snack Box
+      <span class="sync-dot" id="syncDot"></span>
+    </div>
+    <div class="header-actions">
+      <div class="date-badge" id="dateLabel"></div>
+      <button class="admin-btn" onclick="openLogin()" id="adminBtn">⚙️ Admin</button>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Buscar producto..." oninput="renderItems()">
+  </div>
+</div>
+
+<div class="cats" id="catBar"></div>
+<div class="status-bar">
+  <div class="status-chip fa" id="filterAll" onclick="setStatusFilter('all')">Todos <strong id="countAll"></strong></div>
+  <div class="status-chip" id="filterLow" onclick="setStatusFilter('low')"><span class="dot low"></span>Bajo <strong id="countLow" style="color:var(--low)"></strong></div>
+  <div class="status-chip" id="filterOut" onclick="setStatusFilter('out')"><span class="dot out"></span>Agotado <strong id="countOut" style="color:var(--out)"></strong></div>
+</div>
+
+<div id="listContainer"></div>
+
+<div class="bottom-bar">
+  <button class="submit-btn" onclick="openReport()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.83a16 16 0 0 0 5.8 5.8l.9-.9a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7a2 2 0 0 1 1.72 2.04z"/></svg>
+    Enviar Reporte por WhatsApp
+  </button>
+</div>
+
+<!-- REPORT MODAL -->
+<div class="overlay" id="reportOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2>📋 Reporte Listo</h2>
+    <p>Revisa el resumen antes de enviarlo.</p>
+    <div class="preview-list" id="previewText"></div>
+    <div class="phone-row">
+      <label>Tu número de WhatsApp (con código de país):</label>
+      <input type="tel" class="phone-input" id="phoneInput" placeholder="Ej: 50370000000" value="503">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeOverlay('reportOverlay')">Cancelar</button>
+      <a class="btn-wa" id="waLink" href="#" target="_blank" onclick="closeOverlay('reportOverlay')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.112.549 4.094 1.508 5.814L.057 23.886a.5.5 0 0 0 .615.578l6.138-1.607A11.956 11.956 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.916 0-3.705-.529-5.23-1.443l-.375-.222-3.886 1.018 1.035-3.78-.244-.389A9.955 9.955 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+        Enviar por WhatsApp
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="overlay" id="loginOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h2>🔐 Acceso Admin</h2>
+    <p>Ingresa la clave para administrar los productos.</p>
+    <div class="pin-hint">Ingresa tu clave:</div>
+    <input type="password" class="pin-input" id="pinInput" placeholder="••••••••" maxlength="20"
+      onkeydown="if(event.key==='Enter')checkPin()">
+    <button class="btn-login" onclick="checkPin()">Entrar al Panel</button>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="overlay" id="adminOverlay">
+  <div class="sheet">
+    <div class="admin-header">
+      <h2>⚙️ Panel Admin</h2>
+      <button class="close-btn" onclick="closeOverlay('adminOverlay')">✕</button>
+    </div>
+    <div class="form-section">
+      <h3>➕ Agregar Producto</h3>
+      <div class="form-grid full">
+        <div class="field">
+          <label>Nombre del producto</label>
+          <input type="text" id="newName" placeholder="Ej: Bolsa de Queso">
+        </div>
+      </div>
+      <div class="form-grid" style="margin-top:9px">
+        <div class="field">
+          <label>Categoría</label>
+          <select id="newCat">
+            <option value="Proteína">Proteína</option>
+            <option value="Lácteo">Lácteo</option>
+            <option value="Panadería">Panadería</option>
+            <option value="Vegetales">Vegetales</option>
+            <option value="Especias">Especias</option>
+            <option value="Fruta">Fruta</option>
+            <option value="Varios">Varios</option>
+            <option value="Salsas">Salsas</option>
+            <option value="Preparados">Preparados</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Presentación / Unidad</label>
+          <input type="text" id="newUnit" placeholder="Ej: Bolsa, Libra, Bote">
+        </div>
+      </div>
+      <div class="form-grid" style="margin-top:9px">
+        <div class="field">
+          <label>Cantidad mínima</label>
+          <input type="number" id="newMin" placeholder="1" min="0" step="0.5">
+        </div>
+        <div class="field">
+          <label>Cantidad inicial</label>
+          <input type="number" id="newQty" placeholder="0" min="0" step="0.5">
+        </div>
+      </div>
+      <button class="btn-add" onclick="addProduct()">Agregar Producto</button>
+    </div>
+    <div class="form-section">
+      <h3>🗂 Productos Actuales (<span id="adminCount">0</span>)</h3>
+      <div class="admin-cat-filter" id="adminCatFilter"></div>
+      <div class="admin-product-list" id="adminList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue, set, remove, push } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// ── FIREBASE CONFIG ─────────────────────────────────────
+const firebaseConfig = {
+  apiKey: "AIzaSyAcAr7KwRTEd0hgs1h0qTjUJ5UYPk4AVZ8",
+  authDomain: "snackbox-inventario.firebaseapp.com",
+  databaseURL: "https://snackbox-inventario-default-rtdb.firebaseio.com",
+  projectId: "snackbox-inventario",
+  storageBucket: "snackbox-inventario.appspot.com",
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const inventoryRef = ref(db, 'inventory');
+
+// ── DEFAULT PRODUCTS ────────────────────────────────────
+const DEFAULT_PRODUCTS = [
+  {name:"Bolsa Pechuga Pollo",min:2,qty:2,cat:"Proteína",unit:"Bolsa"},
+  {name:"Bolsa Alitas Pollo",min:1,qty:1,cat:"Proteína",unit:"Bolsa"},
+  {name:"Posta Res",min:1,qty:2,cat:"Proteína",unit:"Posta Entera"},
+  {name:"Paquete Jamón",min:2,qty:2,cat:"Proteína",unit:"Paquete"},
+  {name:"Paquete Salchicha",min:2,qty:3,cat:"Proteína",unit:"Paquete"},
+  {name:"Paquete Tocino",min:1,qty:1,cat:"Proteína",unit:"Paquete"},
+  {name:"Huevos",min:15,qty:20,cat:"Proteína",unit:"Unidad"},
+  {name:"Carne Molida",min:10,qty:15,cat:"Proteína",unit:"Libra"},
+  {name:"Paquete Queso duro",min:1,qty:2,cat:"Lácteo",unit:"Paquete"},
+  {name:"Queso cheddar líquido",min:4,qty:8,cat:"Lácteo",unit:"Caja"},
+  {name:"Queso cheddar rebanado",min:1,qty:1,cat:"Lácteo",unit:"Paquete"},
+  {name:"Bolsa Crema",min:1,qty:2,cat:"Lácteo",unit:"Bolsa"},
+  {name:"Quesillo",min:10,qty:12,cat:"Lácteo",unit:"Libra"},
+  {name:"Queso crema",min:1,qty:2,cat:"Lácteo",unit:"Bote"},
+  {name:"Pan de barra",min:2,qty:2,cat:"Panadería",unit:"Barra"},
+  {name:"Pan Ciabatta",min:2,qty:2,cat:"Panadería",unit:"Bolsa"},
+  {name:"Pan Bagel",min:1,qty:0,cat:"Panadería",unit:"Bolsa"},
+  {name:"Pan Hotdog",min:2,qty:1,cat:"Panadería",unit:"Bolsa"},
+  {name:"Pan de Hamburguesa",min:2,qty:3,cat:"Panadería",unit:"Bolsa"},
+  {name:"Tortilla harina",min:4,qty:5,cat:"Panadería",unit:"Bolsa"},
+  {name:"Tortilla Taco",min:5,qty:11,cat:"Panadería",unit:"Bolsa"},
+  {name:"Harina Pancake",min:0.5,qty:1,cat:"Panadería",unit:"Bolsa"},
+  {name:"Maicena",min:2,qty:10,cat:"Panadería",unit:"Libra"},
+  {name:"Harina de Trigo",min:1,qty:2,cat:"Panadería",unit:"Bolsa"},
+  {name:"Azúcar Glass",min:1,qty:2,cat:"Panadería",unit:"Bolsa"},
+  {name:"Tomate",min:10,qty:11,cat:"Vegetales",unit:"Unidad"},
+  {name:"Cebolla Morada",min:2,qty:4,cat:"Vegetales",unit:"Unidad"},
+  {name:"Cebolla Blanca",min:4,qty:5,cat:"Vegetales",unit:"Unidad"},
+  {name:"Chile Verde",min:2,qty:5,cat:"Vegetales",unit:"Unidad"},
+  {name:"Jalapeño",min:6,qty:10,cat:"Vegetales",unit:"Unidad"},
+  {name:"Cilantro",min:2,qty:3,cat:"Vegetales",unit:"Manojo"},
+  {name:"Lechuga",min:1,qty:1,cat:"Vegetales",unit:"Unidad"},
+  {name:"Chile habanero",min:2,qty:5,cat:"Vegetales",unit:"Unidad"},
+  {name:"Plátano",min:2,qty:10,cat:"Vegetales",unit:"Unidad"},
+  {name:"Tomate verde",min:2,qty:3,cat:"Vegetales",unit:"Bandeja"},
+  {name:"Ajo",min:4,qty:10,cat:"Vegetales",unit:"Unidad"},
+  {name:"Pepinillo",min:1,qty:1,cat:"Vegetales",unit:"Bote"},
+  {name:"Chile Guajillo",min:1,qty:10,cat:"Vegetales",unit:"Unidad"},
+  {name:"Ajo Molido",min:1,qty:1,cat:"Especias",unit:"Bote"},
+  {name:"Cebolla Molida",min:1,qty:1,cat:"Especias",unit:"Bote"},
+  {name:"Paprika",min:1,qty:1,cat:"Especias",unit:"Bote"},
+  {name:"Cilantro Seco",min:1,qty:2,cat:"Especias",unit:"Bote"},
+  {name:"Sal",min:1,qty:10,cat:"Especias",unit:"Bolsa"},
+  {name:"Pimienta Negra",min:1,qty:3,cat:"Especias",unit:"Bote"},
+  {name:"Albahaca",min:1,qty:2,cat:"Especias",unit:"Bote"},
+  {name:"Orégano",min:1,qty:0,cat:"Especias",unit:"Bote"},
+  {name:"Hoja Laurel",min:1,qty:2,cat:"Especias",unit:"Bolsa"},
+  {name:"Canela",min:1,qty:2,cat:"Especias",unit:"Bote"},
+  {name:"Mantequilla con Ajo",min:1,qty:2,cat:"Especias",unit:"Bote"},
+  {name:"Fresa",min:1,qty:0,cat:"Fruta",unit:"Bandeja"},
+  {name:"Banano",min:2,qty:0,cat:"Fruta",unit:"Unidad"},
+  {name:"Arándano",min:1,qty:1,cat:"Fruta",unit:"Bandeja"},
+  {name:"Limón",min:10,qty:10,cat:"Fruta",unit:"Unidad"},
+  {name:"Papas fritas",min:3,qty:8,cat:"Varios",unit:"Bolsa Grande"},
+  {name:"Acai",min:15,qty:30,cat:"Varios",unit:"Unidad"},
+  {name:"Chispas Chocolate",min:1,qty:2,cat:"Varios",unit:"Bolsa"},
+  {name:"Chilli",min:2,qty:1,cat:"Varios",unit:"Lata"},
+  {name:"Frijoles refritos",min:1,qty:0.5,cat:"Varios",unit:"Bolsa"},
+  {name:"Aceite Bidón",min:2,qty:1,cat:"Varios",unit:"Bidón"},
+  {name:"Aceite Litro",min:0.5,qty:1,cat:"Varios",unit:"Bote"},
+  {name:"Esencia Vainilla",min:0.5,qty:1,cat:"Varios",unit:"Bote"},
+  {name:"Miel de Abeja",min:0.5,qty:2,cat:"Varios",unit:"Bote"},
+  {name:"Miel Maple",min:0.5,qty:1,cat:"Varios",unit:"Bote"},
+  {name:"Nutella",min:0.5,qty:1,cat:"Varios",unit:"Bote"},
+  {name:"Crema de Maní",min:0.5,qty:1,cat:"Varios",unit:"Bote"},
+  {name:"Papel de Cocina",min:1,qty:2,cat:"Varios",unit:"Rollo"},
+  {name:"Escabeche",min:0.5,qty:1,cat:"Salsas",unit:"Bolsa"},
+  {name:"Jalapeño Encurtido",min:0.5,qty:1,cat:"Salsas",unit:"Bolsa"},
+  {name:"Salsa Ranch",min:0.5,qty:0.5,cat:"Salsas",unit:"Bolsa"},
+  {name:"Salsa BBQ",min:0.5,qty:0.5,cat:"Salsas",unit:"Bote"},
+  {name:"Salsa Buffalo",min:0.5,qty:1,cat:"Salsas",unit:"Bote"},
+  {name:"Mayonesa",min:0.5,qty:1,cat:"Salsas",unit:"Bolsa"},
+  {name:"Pepinesa",min:0.5,qty:1,cat:"Salsas",unit:"Bolsa"},
+  {name:"Ketchup",min:0.5,qty:1,cat:"Salsas",unit:"Bolsa"},
+  {name:"Mostaza",min:0.5,qty:1,cat:"Salsas",unit:"Bote"},
+  {name:"Salsa Soya",min:0.5,qty:1,cat:"Salsas",unit:"Bote"},
+  {name:"Salsa Inglesa",min:0.5,qty:1,cat:"Salsas",unit:"Bote"},
+  {name:"Salsa Picante",min:1,qty:1,cat:"Salsas",unit:"Bote"},
+  {name:"Carne Preparada Porcionada",min:1,qty:3,cat:"Preparados",unit:"Bolsa"},
+  {name:"Pollo Preparado Porcionado",min:1,qty:3,cat:"Preparados",unit:"Bolsa"},
+  {name:"Alitas Preparadas",min:1,qty:3,cat:"Preparados",unit:"Bolsa"},
+  {name:"Pechugas Hamburguesa",min:10,qty:27,cat:"Preparados",unit:"Unidad"},
+  {name:"Carne Hamburguesa Prep.",min:10,qty:10,cat:"Preparados",unit:"Unidad"},
+  {name:"Chilli Preparado",min:0.5,qty:1,cat:"Preparados",unit:"Bote"},
+  {name:"Jalea",min:0.5,qty:1,cat:"Preparados",unit:"Bote"},
+  {name:"Salsa Roja",min:0.5,qty:1,cat:"Preparados",unit:"Bote"},
+  {name:"Salsa Verde",min:0.5,qty:1,cat:"Preparados",unit:"Bote"},
+  {name:"Trocitos de Pechuga",min:3,qty:5,cat:"Preparados",unit:"Unidad"},
+  {name:"Pechuguitas",min:3,qty:5,cat:"Preparados",unit:"Bolsa"},
+  {name:"Papa frita porcionada",min:1,qty:2,cat:"Preparados",unit:"Bolsa"},
+  {name:"Jabón trastes",min:2,qty:5,cat:"Preparados",unit:"Unidad"},
+];
+
+// ── STATE ───────────────────────────────────────────────
+const ADMIN_PASS = 'admin1234';
+let inventory = {};
+let activeCat = 'Todos';
+let statusFilter = 'all';
+let adminCatFilter = 'Todos';
+
+// ── SYNC DOT ────────────────────────────────────────────
+function setSyncDot(state) {
+  document.getElementById('syncDot').className = 'sync-dot ' + state;
+}
+
+// ── HELPERS ─────────────────────────────────────────────
+function getStatus(item) {
+  if (item.current <= 0) return 'out';
+  if (item.current <= item.min) return 'low';
+  return 'ok';
+}
+function getCats() {
+  const cats = new Set(Object.values(inventory).map(p => p.cat));
+  return ['Todos', ...cats];
+}
+function showToast(msg, duration=2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+// ── FIREBASE LISTENER (real-time sync) ─────────────────
+onValue(inventoryRef, (snapshot) => {
+  const data = snapshot.val();
+  if (!data) {
+    // Primera vez — cargar defaults
+    const defaults = {};
+    DEFAULT_PRODUCTS.forEach(p => {
+      const id = genId();
+      defaults[id] = { ...p, current: p.qty, id };
+    });
+    set(inventoryRef, defaults);
+    return;
+  }
+  inventory = data;
+  setSyncDot('synced');
+  document.getElementById('loadingScreen').style.display = 'none';
+  buildCats();
+  renderItems();
+  if (document.getElementById('adminOverlay').classList.contains('open')) {
+    renderAdminList();
+  }
+});
+
+// ── SAVE ITEM ────────────────────────────────────────────
+function saveItem(id, item) {
+  setSyncDot('syncing');
+  set(ref(db, `inventory/${id}`), item)
+    .then(() => setSyncDot('synced'))
+    .catch(() => { setSyncDot('error'); showToast('⚠️ Error al guardar'); });
+}
+
+// ── RENDER ───────────────────────────────────────────────
+window.buildCats = function() {
+  const cats = getCats();
+  document.getElementById('catBar').innerHTML = cats.map(c =>
+    `<div class="cat-pill ${c===activeCat?'active':''}" onclick="setcat('${c}')">${c}</div>`
+  ).join('');
+};
+
+window.setcat = function(c) { activeCat = c; buildCats(); renderItems(); };
+
+window.setStatusFilter = function(f) {
+  statusFilter = f;
+  ['All','Low','Out'].forEach(x => {
+    document.getElementById('filter'+x).classList.remove('fa','flow','fout');
+  });
+  const map = {all:'fa',low:'flow',out:'fout'};
+  document.getElementById('filter'+f.charAt(0).toUpperCase()+f.slice(1)).classList.add(map[f]);
+  renderItems();
+};
+
+window.changeQty = function(id, delta) {
+  if (!inventory[id]) return;
+  const item = {...inventory[id]};
+  item.current = Math.max(0, parseFloat((item.current + delta).toFixed(1)));
+  inventory[id] = item;
+  renderItems();
+  saveItem(id, item);
+};
+
+window.renderItems = function() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const items = Object.values(inventory);
+  const lowCount = items.filter(i => getStatus(i)==='low').length;
+  const outCount = items.filter(i => getStatus(i)==='out').length;
+  document.getElementById('countAll').textContent = items.length;
+  document.getElementById('countLow').textContent = lowCount;
+  document.getElementById('countOut').textContent = outCount;
+
+  let filtered = items.filter(item => {
+    const matchCat = activeCat === 'Todos' || item.cat === activeCat;
+    const matchSearch = item.name.toLowerCase().includes(search);
+    const st = getStatus(item);
+    const matchStatus = statusFilter === 'all' || st === statusFilter;
+    return matchCat && matchSearch && matchStatus;
+  });
+
+  const groups = {};
+  filtered.forEach(item => {
+    if (!groups[item.cat]) groups[item.cat] = [];
+    groups[item.cat].push(item);
+  });
+
+  const container = document.getElementById('listContainer');
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">📭</div><div>No se encontraron productos</div></div>`;
+    return;
+  }
+
+  let html = '';
+  for (const [cat, citems] of Object.entries(groups)) {
+    html += `<div class="section-label">${cat}</div><div class="items">`;
+    citems.forEach(item => {
+      const st = getStatus(item);
+      const changed = item.current !== item.qty;
+      const qc = st==='out'?'danger':st==='low'?'warning':'';
+      html += `
+        <div class="item-card status-${st}">
+          <div class="item-info">
+            <div class="item-name">${item.name}${changed?'<span class="changed-badge">✏️</span>':''}</div>
+            <div class="item-meta">Mín: ${item.min} · ${item.unit} · ${item.cat}</div>
+          </div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="changeQty('${item.id}',-0.5)">−</button>
+            <div class="qty-val ${qc}">${item.current}</div>
+            <button class="qty-btn" onclick="changeQty('${item.id}',+0.5)">+</button>
+          </div>
+        </div>`;
+    });
+    html += '</div>';
+  }
+  container.innerHTML = html;
+};
+
+// ── REPORT ───────────────────────────────────────────────
+window.openReport = function() {
+  const now = new Date();
+  const date = now.toLocaleDateString('es-SV',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const items = Object.values(inventory);
+  const out = items.filter(i => getStatus(i)==='out');
+  const low = items.filter(i => getStatus(i)==='low');
+  const changed = items.filter(i => i.current !== i.qty);
+
+  let msg = `🗓 *REPORTE DE INVENTARIO*\n`;
+  msg += `📍 Snack Box Café y Market\n`;
+  msg += `📅 ${date}\n\n`;
+  if (out.length > 0) {
+    msg += `🔴 *AGOTADOS (${out.length}):*\n`;
+    out.forEach(i => msg += `  • ${i.name} — 0 ${i.unit} _(mín: ${i.min})_\n`);
+    msg += '\n';
+  }
+  if (low.length > 0) {
+    msg += `🟡 *NIVEL BAJO (${low.length}):*\n`;
+    low.forEach(i => msg += `  • ${i.name} — ${i.current} ${i.unit} _(mín: ${i.min})_\n`);
+    msg += '\n';
+  }
+  if (out.length === 0 && low.length === 0) {
+    msg += `✅ *TODO EN ORDEN*\nNo hay productos críticos hoy.\n\n`;
+  }
+  if (changed.length > 0) {
+    msg += `📝 *CAMBIOS REGISTRADOS (${changed.length}):*\n`;
+    changed.forEach(i => msg += `  • ${i.name}: ${i.qty} → ${i.current} ${i.unit}\n`);
+  }
+  msg += `\n_Enviado desde la app de inventario Snack Box_`;
+
+  document.getElementById('previewText').textContent = msg;
+  document.getElementById('reportOverlay').classList.add('open');
+  updateWALink();
+};
+
+window.updateWALink = function() {
+  const msg = document.getElementById('previewText').textContent;
+  const phone = (document.getElementById('phoneInput').value||'').replace(/\D/g,'');
+  document.getElementById('waLink').href = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+};
+document.getElementById('phoneInput').addEventListener('input', updateWALink);
+
+// ── LOGIN ────────────────────────────────────────────────
+window.openLogin = function() {
+  document.getElementById('pinInput').value = '';
+  document.getElementById('pinInput').classList.remove('error');
+  document.getElementById('loginOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('pinInput').focus(), 300);
+};
+
+window.checkPin = function() {
+  const val = document.getElementById('pinInput').value;
+  if (val === ADMIN_PASS) {
+    closeOverlay('loginOverlay');
+    openAdmin();
+  } else {
+    const inp = document.getElementById('pinInput');
+    inp.classList.add('error');
+    inp.value = '';
+    setTimeout(() => inp.classList.remove('error'), 600);
+    showToast('❌ Clave incorrecta');
+  }
+};
+
+// ── ADMIN ─────────────────────────────────────────────────
+function openAdmin() {
+  document.getElementById('adminOverlay').classList.add('open');
+  document.getElementById('adminBtn').classList.add('active');
+  renderAdminList();
+}
+
+function renderAdminList() {
+  const cats = getCats();
+  const items = Object.values(inventory);
+  document.getElementById('adminCount').textContent = items.length;
+  document.getElementById('adminCatFilter').innerHTML = cats.map(c =>
+    `<div class="acp ${c===adminCatFilter?'active':''}" onclick="setAdminCat('${c}')">${c}</div>`
+  ).join('');
+
+  const filtered = adminCatFilter === 'Todos' ? items : items.filter(p => p.cat === adminCatFilter);
+  document.getElementById('adminList').innerHTML = filtered.length === 0
+    ? '<div style="color:var(--muted);font-size:13px;padding:10px 0">No hay productos en esta categoría.</div>'
+    : filtered.map(item => `
+        <div class="admin-item">
+          <div class="admin-item-info">
+            <div class="admin-item-name">${item.name}</div>
+            <div class="admin-item-sub">${item.cat} · ${item.unit} · Mín: ${item.min}</div>
+          </div>
+          <button class="btn-del" onclick="deleteProduct('${item.id}')">🗑</button>
+        </div>`
+    ).join('');
+}
+
+window.setAdminCat = function(c) { adminCatFilter = c; renderAdminList(); };
+
+window.addProduct = function() {
+  const name = document.getElementById('newName').value.trim();
+  const cat = document.getElementById('newCat').value;
+  const unit = document.getElementById('newUnit').value.trim();
+  const min = parseFloat(document.getElementById('newMin').value) || 1;
+  const qty = parseFloat(document.getElementById('newQty').value) || 0;
+  if (!name) { showToast('⚠️ Escribe el nombre del producto'); return; }
+  if (!unit) { showToast('⚠️ Escribe la presentación/unidad'); return; }
+
+  const id = genId();
+  const newItem = { id, name, cat, unit, min, qty, current: qty };
+  setSyncDot('syncing');
+  set(ref(db, `inventory/${id}`), newItem)
+    .then(() => {
+      setSyncDot('synced');
+      showToast(`✅ "${name}" agregado`);
+      document.getElementById('newName').value = '';
+      document.getElementById('newUnit').value = '';
+      document.getElementById('newMin').value = '';
+      document.getElementById('newQty').value = '';
+    })
+    .catch(() => { setSyncDot('error'); showToast('⚠️ Error al agregar'); });
+};
+
+window.deleteProduct = function(id) {
+  const item = inventory[id];
+  if (!item) return;
+  if (!confirm(`¿Eliminar "${item.name}"?\nEsta acción no se puede deshacer.`)) return;
+  setSyncDot('syncing');
+  remove(ref(db, `inventory/${id}`))
+    .then(() => { setSyncDot('synced'); showToast(`🗑 "${item.name}" eliminado`); })
+    .catch(() => { setSyncDot('error'); showToast('⚠️ Error al eliminar'); });
+};
+
+// ── OVERLAY UTILS ─────────────────────────────────────────
+window.closeOverlay = function(id) {
+  document.getElementById(id).classList.remove('open');
+  if (id === 'adminOverlay') document.getElementById('adminBtn').classList.remove('active');
+};
+document.querySelectorAll('.overlay').forEach(ov => {
+  ov.addEventListener('click', e => { if (e.target === ov) closeOverlay(ov.id); });
+});
+
+// ── INIT ──────────────────────────────────────────────────
+document.getElementById('dateLabel').textContent =
+  new Date().toLocaleDateString('es-SV',{weekday:'short',day:'numeric',month:'short'});
+setSyncDot('syncing');
+</script>
+</body>
+</html>
